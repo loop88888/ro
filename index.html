@@ -15,39 +15,60 @@ h2{margin:0 0 8px;font-size:16px}
 textarea{width:100%;min-height:90px;padding:10px;border:1px solid #cfd4da;border-radius:8px;font:12px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;resize:vertical}
 button{padding:7px 12px;border:0;border-radius:6px;background:#222;color:#fff;font-size:12px;font-weight:700;cursor:pointer;transition:all 0.2s}
 button:hover{opacity:0.9}
+button:disabled{opacity:0.45;cursor:not-allowed}
 .btnrow{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .secondary{background:#eef0f2;color:#222}
 .primary-blue{background:#0066ff;color:#fff}
 .primary-green{background:#087f3f;color:#fff}
 .danger{background:#ff4d4f;color:#fff}
 
+/* 순차보기 체크박스 + 간격 입력 */
+.seq-controls{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:1px solid #cfd4da;border-radius:6px;background:#f8fafc;font-size:12px;font-weight:700;color:#202124;user-select:none}
+.seq-toggle{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.seq-toggle input{width:15px;height:15px;margin:0;accent-color:#0066ff;cursor:pointer}
+.seq-interval-wrap{display:inline-flex;align-items:center;gap:4px;margin-left:2px}
+.seq-interval-input{width:64px;height:24px;padding:0 6px;border:1px solid #cbd5e1;border-radius:5px;background:#fff;font-size:12px;font-weight:700;text-align:right;color:#0f172a}
+.seq-interval-unit{font-size:11px;color:#475569;font-weight:700}
+
 /* 요약 헤더 */
-.header-summary{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px;padding-bottom:8px;border-bottom:2px solid #edf0f2}
+.header-summary{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-top:10px;padding-bottom:8px;border-bottom:2px solid #edf0f2}
 .total-val-box{background:#f8fafc;padding:6px 12px;border-radius:8px;border:1px solid #e2e8f0;text-align:right}
 .total-val-main{font-size:15px;font-weight:800;color:#087f3f}
 .total-val-sub{font-size:11px;color:#64748b;margin-top:2px}
 
-/* 5분할 그리드 (최대 높이 변경: 기존 55vh의 약 4배 수준인 220vh 또는 충분한 높이 확보) */
+/* 획득목록과 총 금액 사이 인라인 순차보기 배너 */
+.seq-inline-ticker{display:none;flex:1 1 320px;min-width:240px;align-items:center;justify-content:center;gap:10px;padding:8px 16px;border-radius:10px;border:1.5px solid #cbd5e1;background:#f8fafc;transition:all 0.15s ease}
+.seq-inline-ticker.active{display:flex}
+.seq-inline-ticker.rate-ur{background:#fff5f5;border-color:#ff8787}
+.seq-inline-ticker.rate-r{background:#fffdf0;border-color:#facc15}
+.seq-inline-ticker.rate-uc{background:#f0f7ff;border-color:#60a5fa}
+.seq-inline-ticker.rate-c{background:#f8fafc;border-color:#cbd5e1}
+.seq-inline-count{font-size:12px;font-weight:800;color:#0066ff;background:#eff6ff;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.seq-inline-name{font-size:18px;font-weight:800;line-height:1.25;word-break:keep-all;text-align:center}
+.seq-inline-qty{font-size:13px;font-weight:700;color:#334155;white-space:nowrap}
+.seq-inline-skip{padding:4px 8px;font-size:11px;border-radius:5px;background:#fff;color:#334155;border:1px solid #cbd5e1}
+
+/* 5분할 그리드 */
 .grid-container{display:grid;grid-template-columns:repeat(5, 1fr);gap:6px;margin-top:10px;max-height:220vh;overflow-y:auto;padding-right:2px}
 
-/* 밀집형 카드 (시뮬레이터용)*/
+/* 밀집형 카드 (시뮬레이터용) */
 .item-card{border:1px solid #e5e7eb;border-radius:6px;padding:6px 8px;background:#fff;display:flex;flex-direction:column;justify-content:space-between;min-height:62px}
 
 /* 희귀도 색상 */
 .rate-ur{background:#fff5f5;border-color:#ffc9c9}
-.rate-ur .item-name{color:#d91e1e;font-weight:bold}
+.rate-ur .item-name,.rate-ur .seq-inline-name{color:#d91e1e;font-weight:bold}
 .rate-ur .badge{background:#d91e1e;color:#fff}
 
 .rate-r{background:#fffdf0;border-color:#fef08a}
-.rate-r .item-name{color:#b7791f;font-weight:bold}
+.rate-r .item-name,.rate-r .seq-inline-name{color:#b7791f;font-weight:bold}
 .rate-r .badge{background:#d69e2e;color:#fff}
 
 .rate-uc{background:#f0f7ff;border-color:#bae0ff}
-.rate-uc .item-name{color:#0958d9}
+.rate-uc .item-name,.rate-uc .seq-inline-name{color:#0958d9}
 .rate-uc .badge{background:#1677ff;color:#fff}
 
 .rate-c{background:#fafafa;border-color:#e8e8e8}
-.rate-c .item-name{color:#434343}
+.rate-c .item-name,.rate-c .seq-inline-name{color:#434343}
 .rate-c .badge{background:#8c8c8c;color:#fff}
 
 .item-top{display:flex;justify-content:space-between;align-items:flex-start;gap:4px}
@@ -95,12 +116,30 @@ button:hover{opacity:0.9}
       <button id="sim100" class="secondary">100회</button>
       <button id="sim1000" class="primary-blue">1,000회</button>
       <button id="resetSim" class="danger">초기화</button>
+      <div class="seq-controls">
+        <label class="seq-toggle" for="seqModeToggle">
+          <input type="checkbox" id="seqModeToggle">
+          <span>순차보기</span>
+        </label>
+        <div class="seq-interval-wrap">
+          <input type="number" id="seqIntervalSec" class="seq-interval-input" value="0.5" min="0.05" max="10" step="0.1" aria-label="순차보기 간격(초)">
+          <span class="seq-interval-unit">초</span>
+        </div>
+      </div>
     </div>
 
-    <div class="header-summary">
+    <div class="header-summary" id="simResultSummary">
       <div style="font-weight:bold; font-size:14px;">
         📦 획득 목록 <span style="font-size:12px; color:#6b7280; font-weight:normal;">(누적: <b id="totalSimCount" style="color:#0066ff;">0</b>회)</span>
       </div>
+
+      <div id="seqInlineTicker" class="seq-inline-ticker rate-c" aria-live="polite">
+        <span id="seqInlineCount" class="seq-inline-count">0 / 0</span>
+        <span id="seqInlineName" class="seq-inline-name">준비 중...</span>
+        <span id="seqInlineQty" class="seq-inline-qty"></span>
+        <button id="seqSkipBtn" class="seq-inline-skip" type="button">스킵</button>
+      </div>
+
       <div class="total-val-box">
         <div class="total-val-main">총 금액: <span id="totalPulledValue">0 Zeny</span></div>
         <div class="total-val-sub" id="expectedValCompare">기대값: 0 Z</div>
@@ -146,7 +185,6 @@ button:hover{opacity:0.9}
 </div>
 
 <script>
-// 가격(price) 속성이 추가된 기본 데이터 항목
 const DEFAULT_LIST = [
   {name: "실릿퐁상자", qty: 1, rate: 0.0200, price: null},
   {name: "+11 개방된 고대 영웅의 무기 상자", qty: 1, rate: 0.5000, price: null},
@@ -1008,14 +1046,19 @@ const DEFAULT_LIST = [
   {name: "특별한 쉐도우 마법서 상자", qty: 5, rate: 0.4000, price: 1300000},
   {name: "대장장이의 축복", qty: 5, rate: 0.4000, price: 7700000},
 ];
-
 const $ = id => document.getElementById(id);
 const fmt = n => n == null ? "-" : Number(n).toLocaleString("ko-KR");
 
-let simResults = new Map();  // 시뮬레이터: 이름 -> 수량
-let realResults = new Map(); // 실제 입력: 이름 -> 수량
-let priceMap = new Map();    // 이름 -> 단가
+let simResults = new Map();
+let realResults = new Map();
+let priceMap = new Map();
 let totalSimCount = 0;
+
+// 순차보기 상태
+let seqTimer = null;
+let seqQueue = [];
+let seqIndex = 0;
+let seqActive = false;
 
 let totalWeight = 0;
 const cumulativeList = DEFAULT_LIST.map(item => {
@@ -1030,6 +1073,18 @@ function getRateClass(rate) {
   return "rate-c";
 }
 
+function getSeqIntervalMs() {
+  const raw = parseFloat($("seqIntervalSec").value);
+  const sec = Number.isFinite(raw) ? Math.min(10, Math.max(0.05, raw)) : 0.5;
+  return Math.round(sec * 1000);
+}
+
+function setSimButtonsDisabled(disabled) {
+  ["sim1", "sim10", "sim50", "sim100", "sim1000", "resetSim"].forEach(id => {
+    $(id).disabled = disabled;
+  });
+}
+
 // ---------------- 1. 시뮬레이터 로직 ----------------
 function drawOne() {
   const rand = Math.random() * totalWeight;
@@ -1037,20 +1092,77 @@ function drawOne() {
   const currentQty = simResults.get(found.name) || 0;
   simResults.set(found.name, currentQty + found.qty);
   totalSimCount++;
+  return found;
+}
+
+function stopSequence(jumpToResults = false) {
+  if (seqTimer) {
+    clearTimeout(seqTimer);
+    seqTimer = null;
+  }
+  seqActive = false;
+  seqQueue = [];
+  seqIndex = 0;
+  $("seqInlineTicker").classList.remove("active");
+  setSimButtonsDisabled(false);
+
+  if (jumpToResults) {
+    calculateAndRender();
+    saveCache();
+  }
+}
+
+function renderSequenceItem(item, index, total) {
+  const rateClass = getRateClass(item.rate);
+  const ticker = $("seqInlineTicker");
+  ticker.className = `seq-inline-ticker active ${rateClass}`;
+  $("seqInlineCount").textContent = `${index + 1}/${total}`;
+  $("seqInlineName").textContent = item.name;
+  $("seqInlineQty").textContent = `${fmt(item.qty)}개`;
+}
+
+function startSequence(draws) {
+  stopSequence(false);
+  seqQueue = draws;
+  seqIndex = 0;
+  seqActive = true;
+  setSimButtonsDisabled(true);
+
+  const step = () => {
+    if (!seqActive) return;
+    if (seqIndex >= seqQueue.length) {
+      stopSequence(true);
+      return;
+    }
+    renderSequenceItem(seqQueue[seqIndex], seqIndex, seqQueue.length);
+    seqIndex++;
+    seqTimer = setTimeout(step, getSeqIntervalMs());
+  };
+
+  step();
 }
 
 function simulate(count) {
-  for(let i=0; i<count; i++) drawOne();
+  const seqEnabled = $("seqModeToggle").checked;
+  const draws = [];
+
+  for (let i = 0; i < count; i++) {
+    draws.push(drawOne());
+  }
+
   $("totalSimCount").textContent = fmt(totalSimCount);
   calculateAndRender();
   saveCache();
+
+  if (seqEnabled) {
+    startSequence(draws);
+  }
 }
 
 // ---------------- 2. 시세 파싱 ----------------
 function parsePriceText(text) {
   priceMap.clear();
 
-  // 기본 목록에 price 값이 포함되어 있다면 초기화 값으로 세팅
   DEFAULT_LIST.forEach(item => {
     if(item.price !== null && item.price !== undefined) {
       priceMap.set(item.name, item.price);
@@ -1075,7 +1187,6 @@ function parsePriceText(text) {
   });
 }
 
-// 기본 목록 텍스트 영역에 자동 채우기
 function loadDefaultListText() {
   const textLines = DEFAULT_LIST.map(item => {
     const priceVal = item.price != null ? item.price : 0;
@@ -1134,7 +1245,6 @@ function renderRealList() {
   const keyword = $("realSearch").value.trim().toLowerCase();
   container.innerHTML = "";
 
-  // 확률 낮은 순 정렬
   const sortedList = [...DEFAULT_LIST].sort((a,b) => a.rate - b.rate);
 
   sortedList.forEach(item => {
@@ -1186,7 +1296,6 @@ function calculateAndRender() {
   const priceText = $("priceInput").value.trim();
   parsePriceText(priceText);
 
-  // 1회당 기대값 계산
   let singleExpectedValue = 0;
   DEFAULT_LIST.forEach(item => {
     const unitPrice = priceMap.get(item.name);
@@ -1195,7 +1304,6 @@ function calculateAndRender() {
     }
   });
 
-  // A. 시뮬레이터 합계 & 기대값
   let simTotalVal = 0;
   simResults.forEach((qty, name) => {
     const unitPrice = priceMap.get(name);
@@ -1213,7 +1321,6 @@ function calculateAndRender() {
     $("expectedValCompare").innerHTML = `기대값: - Z (1회 당 ${singleExpectedValue > 0 ? fmt(Math.round(singleExpectedValue)) : "-"} Z)`;
   }
 
-  // B. 실제 입력 합계 & 기대값
   let realTotalVal = 0;
   let realTotalQty = 0;
   realResults.forEach((qty, name) => {
@@ -1248,6 +1355,7 @@ function saveCache() {
   localStorage.setItem("kachyua_real_results", JSON.stringify([...realResults.entries()]));
   localStorage.setItem("kachyua_sim_count", totalSimCount.toString());
   localStorage.setItem("kachyua_price_text", $("priceInput").value);
+  localStorage.setItem("kachyua_seq_interval", $("seqIntervalSec").value);
 }
 
 function loadCache() {
@@ -1256,10 +1364,12 @@ function loadCache() {
     const savedReal = localStorage.getItem("kachyua_real_results");
     const savedCount = localStorage.getItem("kachyua_sim_count");
     const savedText = localStorage.getItem("kachyua_price_text");
+    const savedInterval = localStorage.getItem("kachyua_seq_interval");
 
     if (savedText != null) $("priceInput").value = savedText;
     if (savedSim != null) simResults = new Map(JSON.parse(savedSim));
     if (savedReal != null) realResults = new Map(JSON.parse(savedReal));
+    if (savedInterval != null && savedInterval !== "") $("seqIntervalSec").value = savedInterval;
     if (savedCount != null) {
       totalSimCount = Number(savedCount) || 0;
       $("totalSimCount").textContent = fmt(totalSimCount);
@@ -1269,20 +1379,28 @@ function loadCache() {
   }
 }
 
-// 이벤트 리스너
 $("sim1").addEventListener("click", () => simulate(1));
 $("sim10").addEventListener("click", () => simulate(10));
 $("sim50").addEventListener("click", () => simulate(50));
 $("sim100").addEventListener("click", () => simulate(100));
 $("sim1000").addEventListener("click", () => simulate(1000));
 
+$("seqIntervalSec").addEventListener("change", () => {
+  const ms = getSeqIntervalMs();
+  $("seqIntervalSec").value = (ms / 1000).toFixed(2).replace(/\.?0+$/, "");
+  saveCache();
+});
+
 $("resetSim").addEventListener("click", () => {
+  stopSequence(false);
   simResults.clear();
   totalSimCount = 0;
   $("totalSimCount").textContent = "0";
   calculateAndRender();
   saveCache();
 });
+
+$("seqSkipBtn").addEventListener("click", () => stopSequence(true));
 
 $("resetRealBtn").addEventListener("click", () => {
   if(confirm("실제 입력 수량을 모두 초기화하시겠습니까?")) {
@@ -1308,11 +1426,13 @@ $("priceInput").addEventListener("input", () => {
 
 $("clearCacheBtn").addEventListener("click", () => {
   if (confirm("저장된 모든 캐시 데이터를 전체 삭제하시겠습니까?")) {
+    stopSequence(false);
     localStorage.clear();
     simResults.clear();
     realResults.clear();
     priceMap.clear();
     totalSimCount = 0;
+    $("seqIntervalSec").value = "0.5";
     $("priceInput").value = "";
     $("totalSimCount").textContent = "0";
     calculateAndRender();
