@@ -52,7 +52,8 @@ button:disabled{opacity:0.45;cursor:not-allowed}
 .grid-container{display:grid;grid-template-columns:repeat(5, 1fr);gap:6px;margin-top:10px;max-height:220vh;overflow-y:auto;padding-right:2px}
 
 /* 밀집형 카드 (시뮬레이터용) */
-.item-card{border:1px solid #e5e7eb;border-radius:6px;padding:6px 8px;background:#fff;display:flex;flex-direction:column;justify-content:space-between;min-height:62px}
+.item-card{border:1px solid #e5e7eb;border-radius:6px;padding:6px 8px;background:#fff;display:flex;flex-direction:column;justify-content:space-between;min-height:62px;transition:transform 0.18s ease, box-shadow 0.18s ease}
+.item-card.just-added{transform:scale(1.03);box-shadow:0 0 0 2px rgba(0,102,255,0.45)}
 
 /* 희귀도 색상 */
 .rate-ur{background:#fff5f5;border-color:#ffc9c9}
@@ -1059,6 +1060,7 @@ let seqTimer = null;
 let seqQueue = [];
 let seqIndex = 0;
 let seqActive = false;
+let highlightedItemName = null;
 
 let totalWeight = 0;
 const cumulativeList = DEFAULT_LIST.map(item => {
@@ -1086,16 +1088,19 @@ function setSimButtonsDisabled(disabled) {
 }
 
 // ---------------- 1. 시뮬레이터 로직 ----------------
-function drawOne() {
+function pickRandomItem() {
   const rand = Math.random() * totalWeight;
-  const found = cumulativeList.find(it => rand <= it.cumRate) || cumulativeList[cumulativeList.length - 1];
-  const currentQty = simResults.get(found.name) || 0;
-  simResults.set(found.name, currentQty + found.qty);
-  totalSimCount++;
-  return found;
+  return cumulativeList.find(it => rand <= it.cumRate) || cumulativeList[cumulativeList.length - 1];
 }
 
-function stopSequence(jumpToResults = false) {
+function applyDrawToResults(item) {
+  const currentQty = simResults.get(item.name) || 0;
+  simResults.set(item.name, currentQty + item.qty);
+  totalSimCount++;
+  highlightedItemName = item.name;
+}
+
+function clearSequenceState() {
   if (seqTimer) {
     clearTimeout(seqTimer);
     seqTimer = null;
@@ -1103,13 +1108,18 @@ function stopSequence(jumpToResults = false) {
   seqActive = false;
   seqQueue = [];
   seqIndex = 0;
+  highlightedItemName = null;
   $("seqInlineTicker").classList.remove("active");
   setSimButtonsDisabled(false);
+}
 
-  if (jumpToResults) {
-    calculateAndRender();
-    saveCache();
-  }
+function flushRemainingSequence() {
+  const remaining = seqQueue.slice(seqIndex);
+  clearSequenceState();
+  remaining.forEach(item => applyDrawToResults(item));
+  $("totalSimCount").textContent = fmt(totalSimCount);
+  calculateAndRender();
+  saveCache();
 }
 
 function renderSequenceItem(item, index, total) {
@@ -1122,7 +1132,7 @@ function renderSequenceItem(item, index, total) {
 }
 
 function startSequence(draws) {
-  stopSequence(false);
+  clearSequenceState();
   seqQueue = draws;
   seqIndex = 0;
   seqActive = true;
@@ -1131,10 +1141,19 @@ function startSequence(draws) {
   const step = () => {
     if (!seqActive) return;
     if (seqIndex >= seqQueue.length) {
-      stopSequence(true);
+      clearSequenceState();
+      calculateAndRender();
+      saveCache();
       return;
     }
-    renderSequenceItem(seqQueue[seqIndex], seqIndex, seqQueue.length);
+
+    const currentItem = seqQueue[seqIndex];
+    renderSequenceItem(currentItem, seqIndex, seqQueue.length);
+    applyDrawToResults(currentItem);
+    $("totalSimCount").textContent = fmt(totalSimCount);
+    calculateAndRender();
+    saveCache();
+
     seqIndex++;
     seqTimer = setTimeout(step, getSeqIntervalMs());
   };
@@ -1144,19 +1163,17 @@ function startSequence(draws) {
 
 function simulate(count) {
   const seqEnabled = $("seqModeToggle").checked;
-  const draws = [];
-
-  for (let i = 0; i < count; i++) {
-    draws.push(drawOne());
-  }
-
-  $("totalSimCount").textContent = fmt(totalSimCount);
-  calculateAndRender();
-  saveCache();
+  const draws = Array.from({ length: count }, () => pickRandomItem());
 
   if (seqEnabled) {
     startSequence(draws);
+    return;
   }
+
+  draws.forEach(item => applyDrawToResults(item));
+  $("totalSimCount").textContent = fmt(totalSimCount);
+  calculateAndRender();
+  saveCache();
 }
 
 // ---------------- 2. 시세 파싱 ----------------
@@ -1216,11 +1233,12 @@ function renderSimGrid() {
   sorted.forEach(([name, qty]) => {
     const itemData = DEFAULT_LIST.find(i => i.name === name) || { rate: 0 };
     const rateClass = getRateClass(itemData.rate);
+    const highlightClass = highlightedItemName === name ? " just-added" : "";
     const unitPrice = priceMap.get(name);
     const sumPrice = unitPrice != null ? unitPrice * qty : null;
 
     const card = document.createElement("div");
-    card.className = `item-card ${rateClass}`;
+    card.className = `item-card ${rateClass}${highlightClass}`;
     
     let priceTextHtml = unitPrice != null 
       ? `${fmt(unitPrice)} Z<br><b style="color:#087f3f;">${fmt(sumPrice)} Z</b>` 
@@ -1392,7 +1410,7 @@ $("seqIntervalSec").addEventListener("change", () => {
 });
 
 $("resetSim").addEventListener("click", () => {
-  stopSequence(false);
+  clearSequenceState();
   simResults.clear();
   totalSimCount = 0;
   $("totalSimCount").textContent = "0";
@@ -1400,7 +1418,7 @@ $("resetSim").addEventListener("click", () => {
   saveCache();
 });
 
-$("seqSkipBtn").addEventListener("click", () => stopSequence(true));
+$("seqSkipBtn").addEventListener("click", () => flushRemainingSequence());
 
 $("resetRealBtn").addEventListener("click", () => {
   if(confirm("실제 입력 수량을 모두 초기화하시겠습니까?")) {
@@ -1426,7 +1444,7 @@ $("priceInput").addEventListener("input", () => {
 
 $("clearCacheBtn").addEventListener("click", () => {
   if (confirm("저장된 모든 캐시 데이터를 전체 삭제하시겠습니까?")) {
-    stopSequence(false);
+    clearSequenceState();
     localStorage.clear();
     simResults.clear();
     realResults.clear();
